@@ -45,7 +45,7 @@ void tile_mode2_init(void)
     RIA.addr0 = TILEMAP_DATA + (TILEMAP_HEIGHT * TILEMAP_WIDTH);
     RIA.step0 = 1;
     for (int i = 0; i < TILEMAP_WIDTH; i++) {
-        RIA.rw0 = 3; // Ground tile ID
+        RIA.rw0 = 0; // Ground tile ID
     }
 
     // Mode 2 args: MODE, OPTIONS, CONFIG, PLANE, BEGIN, END
