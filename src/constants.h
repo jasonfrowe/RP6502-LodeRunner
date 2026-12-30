@@ -36,20 +36,22 @@
 #define TEXT_TILES_DATA        (TILEMAP_DATA + TILEMAP_DATA_SIZE) // Address for text tile bitmap data
 #define TEXT_TILES_DATA_SIZE    0x5F80U           // 24320 bytes (191 frames 16x16 at 4bpp)
 
-#define TEXT_TILES_MAP_DATA     (TEXT_TILES_DATA + TEXT_TILES_DATA_SIZE) // Address for text tilemap data
+#define TEXT_TILES_ROOM         0x8000U           // 256 tiles: menus.c makes some more after the 191
+
+#define TEXT_TILES_MAP_DATA     (TEXT_TILES_DATA + TEXT_TILES_ROOM) // Address for text tilemap data
 #define TEXT_TILES_MAP_DATA_SIZE 0x12CU            // 300 bytes for text
 #define TEXT_TILES_WIDTH         20                // 320/16 = 20 tiles per row for text layer  
 #define TEXT_TILES_HEIGHT        15                // 240/16 = 15 tiles per column for text layer
 
 #define HUD_MAP_DATA            (TEXT_TILES_MAP_DATA + TEXT_TILES_MAP_DATA_SIZE) // Address for HUD tilemap data
-#define HUD_MAP_DATA_SIZE        0x1CU             // 28 bytes for HUD tile
+#define HUD_MAP_DATA_SIZE        0x38U             // 56 bytes for HUD tiles
 #define HUD_TILES_WIDTH          28                // 28 tiles per row for HUD layer
-#define HUD_TILES_HEIGHT         1                 // 1 tile per column for HUD layer
+#define HUD_TILES_HEIGHT         2                 // The second row is only the title's, for the best score
 
-#define TRAINER_MENU_MAP_DATA   (HUD_MAP_DATA + HUD_MAP_DATA_SIZE) // Address for trainer menu tilemap data
-#define TRAINER_MENU_MAP_DATA_SIZE 0x1DCU          // 476 bytes for trainer menu tilemap
+#define PANEL_MAP_DATA          (HUD_MAP_DATA + HUD_MAP_DATA_SIZE) // Address for the menus' panels
+#define PANEL_MAP_DATA_SIZE      0x188U            // 392 bytes, 28x14 at most
 
-#define SPRITE_DATA_END        (TRAINER_MENU_MAP_DATA + TRAINER_MENU_MAP_DATA_SIZE) // End address for sprite data
+#define SPRITE_DATA_END        (PANEL_MAP_DATA + PANEL_MAP_DATA_SIZE) // End address for sprite data
 
 // Palette configurations
 #define PLAYER_PALETTE_ADDR      0xFC00  // 16-color palette (32 bytes, 0xFC00-0xFC1F)

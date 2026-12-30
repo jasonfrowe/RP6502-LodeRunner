@@ -45,6 +45,7 @@ static const uint16_t texttiles_4bpp[16] = {
 
 void tile_mode2_init(void);
 void update_title_screen_aperture(void);
-void reset_title_aperture(void);
+void text_plane_init(void);
+void title_picture(void);
 
 #endif // TILE_MODE2_H

@@ -20,7 +20,7 @@ frames: 120
   - Sound effects (SFX) routed to channels 5, 6, 7, and 8 for digging, falling, guard trapping, gold acquisition, dying, and winning.
   - Active voice management preventing hanging notes during game pauses, deaths, or level loads.
 - **Intuitive Inputs**: Native gamepad support and overhauled, ergonomically comfortable keyboard controls.
-- **Quality-of-Life Safeguard (Stuck Guards)**: Automatically handles gold held by guards trapped in permanent pits. If a guard carrying gold remains stuck in the same tile for 10 seconds, the safeguard removes/destroys the gold rather than depositing it onto the playfield (preventing situations where players could get caught trying to retrieve it). The level's win condition adjusts dynamically, triggering the hidden exit ladders if no other gold remains. This safeguard can be disabled via the `STUCK_GUARD_GOLD_SAFEGUARD` compiler flag in `src/constants.h`.
+- **Quality-of-Life Safeguard (Stuck Guards)**: Automatically handles gold held by guards trapped in permanent pits. If a guard carrying gold remains stuck in the same tile for 10 seconds, the safeguard removes/destroys the gold rather than depositing it onto the playfield (preventing situations where players could get caught trying to retrieve it). The level's win condition adjusts dynamically, triggering the hidden exit ladders if no other gold remains. It is off until you turn it on in the options.
 
 ---
 
@@ -35,7 +35,8 @@ frames: 120
 | **Move Right** | `Right Arrow` |
 | **Dig Left** | `Z` |
 | **Dig Right** | `X` |
-| **Pause / Resume / Start** | `P`, `Esc`, or `Enter` |
+| **Pause** | `P`, `Esc`, or `Enter` |
+| **Restart Level** | `H` |
 
 ### Gamepad Controls
 | Action | Button |
@@ -43,9 +44,18 @@ frames: 120
 | **Movement** | `D-Pad` or `Left Analog Stick` |
 | **Dig Left** | `X Button` (GP_BTN_X) |
 | **Dig Right** | `A Button` (GP_BTN_A) |
-| **Pause / Start** | `Start Button` (GP_BTN_START) |
+| **Pause** | `Start Button` (GP_BTN_START) |
 | **Restart Level** | `Select Button` (GP_BTN_SELECT) |
+
 Note: Restarting a level will result in a loss of one life.
+
+### Menus
+Everything can be reached with the gamepad: choose with the D-pad or stick, `A` selects, and `B` goes back (keyboard: the arrows, `Space` or `Enter`, and `Esc`).
+- **Title**: `PLAY`, `OPTIONS`, `CONTROLS` and `QUIT`.
+- **Options**: the level and the lives to start with, and the gold safeguard. Hold left or right to go through the 150 levels faster.
+- **Pause**: `RESUME`, `END GAME` and `QUIT`.
+
+The best score is under the title, and kept in `LODERUN.DAT`. It counts games from level 1 with 5 lives.
 
 ---
 

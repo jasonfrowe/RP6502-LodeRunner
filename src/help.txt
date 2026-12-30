@@ -1,2 +1,17 @@
-This information is displayed with the HELP and INFO monitor commands.
-Please change it to suit your project.
+Lode Runner
+
+Take all the gold, then climb out at the top. Dig holes
+to trap the guards.
+
+                PAD           KEYS
+Run and climb   stick, D-pad  arrows
+Dig left        X             Z
+Dig right       A             X
+Pause           Start         P, Esc, Enter
+Give the level
+up, for a life  Select        H
+
+In the menus: A, Space or Enter chooses, B or Esc goes
+back. QUIT is on the title and in the pause menu.
+
+The best score is kept in LODERUN.DAT.

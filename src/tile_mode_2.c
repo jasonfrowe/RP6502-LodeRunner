@@ -71,7 +71,7 @@ void tile_mode2_init(void)
     xram0_struct_set(HUD_CONFIG, mode2_config_t, x_pos_px, 20);
     xram0_struct_set(HUD_CONFIG, mode2_config_t, y_pos_px, 210);
     xram0_struct_set(HUD_CONFIG, mode2_config_t, width_tiles,  HUD_TILES_WIDTH);
-    xram0_struct_set(HUD_CONFIG, mode2_config_t, height_tiles, HUD_TILES_HEIGHT);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, height_tiles, title_screen_active ? HUD_TILES_HEIGHT : 1);
     xram0_struct_set(HUD_CONFIG, mode2_config_t, xram_data_ptr, HUD_MAP_DATA); // tile ID grid
     xram0_struct_set(HUD_CONFIG, mode2_config_t, xram_palette_ptr, TEXT_PALETTE_ADDR);
     xram0_struct_set(HUD_CONFIG, mode2_config_t, xram_tile_ptr, TEXT_TILES_DATA);        // tile bitmaps
@@ -115,8 +115,26 @@ void tile_mode2_init(void)
     }
 
 
-    TEXT_CONFIG = HUD_CONFIG + sizeof(mode2_config_t); // Just after HUD config
+    RIA.addr0 = TEXT_PALETTE_ADDR;
+    RIA.step0 = 1;
+    for (int i = 0; i < 16; i++) {
+        RIA.rw0 = texttiles_4bpp[i] & 0xFF;
+        RIA.rw0 = texttiles_4bpp[i] >> 8;
+    }
 
+    TEXT_CONFIG = HUD_CONFIG + sizeof(mode2_config_t); // Just after HUD config
+    text_plane_init();
+
+    if (title_screen_active) {
+        title_picture();
+    } else {
+        update_hud();
+    }
+}
+
+// The blank text plane, which also puts away a panel of the menus
+void text_plane_init(void)
+{
     xram0_struct_set(TEXT_CONFIG, mode2_config_t, x_wrap, false);
     xram0_struct_set(TEXT_CONFIG, mode2_config_t, y_wrap, false);
     xram0_struct_set(TEXT_CONFIG, mode2_config_t, x_pos_px, 0);
@@ -139,31 +157,18 @@ void tile_mode2_init(void)
     if (xreg_vga_mode2(0x0A, TEXT_CONFIG, 2, 0, 0) < 0) {
         return;
     }
-
-    RIA.addr0 = TEXT_PALETTE_ADDR;
-    RIA.step0 = 1;
-    for (int i = 0; i < 16; i++) {
-        RIA.rw0 = texttiles_4bpp[i] & 0xFF;
-        RIA.rw0 = texttiles_4bpp[i] >> 8;
-    }
-
-    if (title_screen_active) {
-        for (int row = 0; row < 12; row++) {
-            RIA.addr0 = TEXT_TILES_MAP_DATA + (row + 1) * TEXT_TILES_WIDTH + 1;
-            RIA.step0 = 1;
-            for (int col = 0; col < 18; col++) {
-                RIA.rw0 = title_screen_map[row * 18 + col] + 55;
-            }
-        }
-    }
-
-    update_hud();
-    title_aperture_timer = 0;
 }
 
-void reset_title_aperture(void)
+void title_picture(void)
 {
-    title_aperture_timer = 753;
+    for (int row = 0; row < 12; row++) {
+        RIA.addr0 = TEXT_TILES_MAP_DATA + (row + 1) * TEXT_TILES_WIDTH + 1;
+        RIA.step0 = 1;
+        for (int col = 0; col < 18; col++) {
+            RIA.rw0 = title_screen_map[row * 18 + col] + 55;
+        }
+    }
+    title_aperture_timer = 0;
 }
 
 void update_title_screen_aperture(void)

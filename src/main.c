@@ -9,30 +9,9 @@
 #include "player.h"
 #include "opl.h"
 #include "sound.h"
+#include "menus.h"
 
 static uint16_t gplay_tick = 0u;
-
-static bool init_video(void)
-{
-    int rc;
-
-    rc = xreg_vga_canvas(1); // 320x200 canvas
-    if (rc < 0) {
-        return false;
-    }
-
-    // Order matters here.  
-    load_level(current_level);
-    
-    // tile_hud_init();
-    // sprite_mode5_init_targets();
-    // sprite_mode5_init_projectiles();
-    // text_mode1_init();
-    // minimap_init();
-
-    return true;
-}
-
 
 static uint8_t s_vsync_last = 0;
 static uint8_t s_music_vsync_last = 0;
@@ -58,11 +37,12 @@ int main(void)
     OPL_Config(1, OPL_ADDR);
     opl_init();
     sound_init();
-    music_init("ROM:loderun2");
 
-    if (!init_video()) {
+    if (xreg_vga_canvas(1) < 0) { // 320x240
         return 1;
     }
+    menus_init();
+    show_title();
 
     s_vsync_last = RIA.vsync;
     s_music_vsync_last = s_vsync_last;
@@ -82,6 +62,16 @@ int main(void)
         update_music_advance(music_ticks);
         input_poll(&actions);
 
+        if (title_screen_active || game_paused || game_over) {
+            if (menus_update()) {
+                music_stop();
+                sound_init();
+                return 0;
+            }
+        } else if (pressed && actions.start) { // Start, P, Esc or Enter
+            show_pause();
+        }
+
         // Smoothly update movement/camera offsets at 60 Hz VSync
         player_update_motion();
         guards_update_motion();
@@ -92,7 +82,11 @@ int main(void)
 
         while (gplay_tick >= 60u) {
             // Run original 23 Hz logic engine (AI, animations, input actions)
-            player_tick_logic(&actions);
+            if (title_screen_active) {
+                update_title_screen_aperture();
+            } else if (!game_paused && !game_over) {
+                player_tick_logic(&actions);
+            }
 
             gplay_tick -= 60u;
         }

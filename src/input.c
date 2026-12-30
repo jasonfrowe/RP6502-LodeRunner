@@ -100,6 +100,15 @@ static gamepad_state_t s_gamepad0;
 static button_mapping_t s_button_mappings[ACTION_COUNT];
 static input_actions_t s_last_actions;
 
+uint16_t pressed;
+static uint16_t s_held;
+static uint8_t s_repeat;
+static bool s_swallow;
+
+#define PRESS_DIRECTIONS (PRESS_UP | PRESS_DOWN | PRESS_LEFT | PRESS_RIGHT)
+#define REPEAT_DELAY 24 // frames, until the first
+#define REPEAT_EVERY 5
+
 static bool key_is_down(uint8_t hid_key)
 {
     return (s_keystate[hid_key >> 3] & (1u << (hid_key & 7))) != 0u;
@@ -257,6 +266,37 @@ void input_init(void)
     memset(&s_last_actions, 0, sizeof(s_last_actions));
 }
 
+void input_swallow(void)
+{
+    s_swallow = true;
+}
+
+static void update_pressed(const input_actions_t *actions)
+{
+    uint16_t now = 0;
+    if (actions->up) now |= PRESS_UP;
+    if (actions->down) now |= PRESS_DOWN;
+    if (actions->left) now |= PRESS_LEFT;
+    if (actions->right) now |= PRESS_RIGHT;
+    if (actions->fire || actions->bomb || key_is_down(KEY_ENTER) || key_is_down(KEY_SPACE)) now |= PRESS_FIRE;
+    if (gamepad_connected() && (gamepad_field_value(s_button_mappings[ACTION_BTN_B].gamepad_button) &
+                                s_button_mappings[ACTION_BTN_B].gamepad_mask)) now |= PRESS_BACK;
+    if (key_is_down(KEY_ESC)) now |= PRESS_ESC;
+    else if (actions->start && !key_is_down(KEY_ENTER)) now |= PRESS_PAUSE;
+    if (actions->land) now |= PRESS_SELECT;
+
+    pressed = now & ~s_held;
+    if ((now & PRESS_DIRECTIONS) && now == s_held) {
+        if (--s_repeat == 0u) {
+            s_repeat = REPEAT_EVERY;
+            pressed = now & PRESS_DIRECTIONS;
+        }
+    } else {
+        s_repeat = REPEAT_DELAY;
+    }
+    s_held = now;
+}
+
 void input_poll(input_actions_t *actions)
 {
     memset(actions, 0, sizeof(*actions));
@@ -289,6 +329,15 @@ void input_poll(input_actions_t *actions)
     actions->fire = (unsigned char)action_pressed(ACTION_BTN_X);
     actions->bomb = (unsigned char)action_pressed(ACTION_BTN_A);
     actions->start = (unsigned char)action_pressed(ACTION_BTN_START);
+
+    update_pressed(actions);
+    if (s_swallow) {
+        if (s_held != 0u) {
+            memset(actions, 0, sizeof(*actions));
+        } else {
+            s_swallow = false;
+        }
+    }
 
     s_last_actions = *actions;
 }

@@ -38,6 +38,7 @@ target_link_options(LodeRunner PRIVATE -Os)
 
 target_sources(LodeRunner PRIVATE
     src/main.c
+    src/menus.c
     src/sprite_mode_5.c
     src/input.c
     src/tile_mode_2.c
