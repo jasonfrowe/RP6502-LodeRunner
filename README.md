@@ -45,8 +45,8 @@ Note: Restarting a level will result in a loss of one life.
 ## Building and Running
 
 ### Prerequisites
-1. **LLVM-MOS SDK**: An LLVM compiler toolchain targeting MOS 6502 processors configured for the `rp6502` platform.
-2. **CMake (version 3.18+)**.
+1. **LLVM-MOS SDK**: A recent one, installed as in the [Picocomputer SDK guide](https://picocomputer.github.io/sdk.html#installing-the-prerequisites).
+2. **CMake (version 3.28+)**.
 3. **Python 3**: For asset processing scripts, with a virtual environment configured.
 
 ### Setting Up Python Dependencies
@@ -62,18 +62,19 @@ To compile the asset files and build the target `.rp6502` executable:
 
 1. **Configure CMake**:
    ```bash
-   cmake -B build
+   cmake --preset llvm-mos/Release
    ```
 2. **Build**:
    ```bash
-   cmake --build build
+   cmake --build --preset llvm-mos/Release
    ```
-This will compile all C source files and assemble the assets into `/build/LodeRunner.rp6502`.
+This will compile all C source files and assemble the assets into `build/llvm-mos/release/LodeRunner/LodeRunner.rp6502`.
 
 ### Running on the Picocomputer
-Use the official `rp6502` loading tool to upload and run the executable on your hardware:
+Upload and run the ROM on your hardware, or play it in the emulator:
 ```bash
-rp6502 build/LodeRunner.rp6502
+python3 tools/rp6502.py run build/llvm-mos/release/LodeRunner/LodeRunner.rp6502
+build/llvm-mos/release/LodeRunner/rp6502-emu build/llvm-mos/release/LodeRunner/LodeRunner.rp6502
 ```
 
 ---

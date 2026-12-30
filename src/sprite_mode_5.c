@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -184,24 +185,24 @@ void sprite_mode5_players_init(void){
     // Set the player config address for updates
     PLAYER_CONFIG = SPRITE_DATA_END; // Just after the player sprite data
 
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, x_pos_px, player.x_pos_px);
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, y_pos_px, player.y_pos_px);
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, xram_sprite_ptr, PLAYER_DATA);
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, palette_ptr, PLAYER_PALETTE_ADDR);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, x_pos_px, player.x_pos_px);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, y_pos_px, player.y_pos_px);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, xram_sprite_ptr, PLAYER_DATA);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, palette_ptr, PLAYER_PALETTE_ADDR);
 
-    ENEMY_CONFIG = PLAYER_CONFIG + sizeof(vga_mode5_sprite_t); // Just after player config
+    ENEMY_CONFIG = PLAYER_CONFIG + sizeof(mode5_sprite_t); // Just after player config
     for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
 
-        unsigned ptr = ENEMY_CONFIG + (i * sizeof(vga_mode5_sprite_t));
+        unsigned ptr = ENEMY_CONFIG + (i * sizeof(mode5_sprite_t));
 
-        xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, -32); // Start off-screen
-        xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, -32);
-        xram0_struct_set(ptr, vga_mode5_sprite_t, xram_sprite_ptr, (PLAYER_DATA + 21 * PLAYER_FRAME_SIZE));
-        xram0_struct_set(ptr, vga_mode5_sprite_t, palette_ptr, PLAYER_PALETTE_ADDR);
+        xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, -32); // Start off-screen
+        xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, -32);
+        xram0_struct_set(ptr, mode5_sprite_t, xram_sprite_ptr, (PLAYER_DATA + 21 * PLAYER_FRAME_SIZE));
+        xram0_struct_set(ptr, mode5_sprite_t, palette_ptr, PLAYER_PALETTE_ADDR);
     }
 
     // Mode 5 args: MODE, OPTIONS, CONFIG, LENGTH, PLANE, BEGIN, END
-    if (xreg_vga_mode(5, 0x0A, PLAYER_CONFIG, 1 + MAX_ENEMIES, 1, 0, 224) < 0) {
+    if (xreg_vga_mode5(0x0A, PLAYER_CONFIG, 1 + MAX_ENEMIES, 1, 0, 224) < 0) {
         return;
     }
 

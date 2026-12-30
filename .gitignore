@@ -10,3 +10,5 @@ conversion_notes.md
 *.nsf
 *.vgm
 .DS_Store
+/tools/rp6502-*
+/tools/msbasic-*

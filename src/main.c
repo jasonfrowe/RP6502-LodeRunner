@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include "constants.h"

@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -115,33 +116,33 @@ static void render_trainer_menu(void)
 static void trainer_hide_sprites(void)
 {
     // Hide player sprite
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, x_pos_px, -32);
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, y_pos_px, -32);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, x_pos_px, -32);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, y_pos_px, -32);
 
     // Hide guard sprites
     for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
-        unsigned ptr = ENEMY_CONFIG + (i * sizeof(vga_mode5_sprite_t));
-        xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, -32);
-        xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, -32);
+        unsigned ptr = ENEMY_CONFIG + (i * sizeof(mode5_sprite_t));
+        xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, -32);
+        xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, -32);
     }
 }
 
 static void trainer_restore_sprites(void)
 {
     // Restore player sprite
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, x_pos_px, player.x_pos_px);
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, y_pos_px, player.y_pos_px);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, x_pos_px, player.x_pos_px);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, y_pos_px, player.y_pos_px);
 
     // Restore guard sprites
     for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
         guard_t *g = &guards[i];
-        unsigned ptr = ENEMY_CONFIG + (i * sizeof(vga_mode5_sprite_t));
+        unsigned ptr = ENEMY_CONFIG + (i * sizeof(mode5_sprite_t));
         if (g->active) {
-            xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, g->x_pos_px);
-            xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, g->y_pos_px);
+            xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, g->x_pos_px);
+            xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, g->y_pos_px);
         } else {
-            xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, -32);
-            xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, -32);
+            xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, -32);
+            xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, -32);
         }
     }
 }
@@ -157,10 +158,10 @@ static void trainer_open_menu(void)
         RIA.rw0 = 0;
     }
 
-    xram0_struct_set(HUD_CONFIG, vga_mode2_config_t, y_pos_px, 30);
-    xram0_struct_set(HUD_CONFIG, vga_mode2_config_t, width_tiles, 28);
-    xram0_struct_set(HUD_CONFIG, vga_mode2_config_t, height_tiles, 17);
-    xram0_struct_set(HUD_CONFIG, vga_mode2_config_t, xram_data_ptr, TRAINER_MENU_MAP_DATA);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, y_pos_px, 30);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, width_tiles, 28);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, height_tiles, 17);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, xram_data_ptr, TRAINER_MENU_MAP_DATA);
     render_trainer_menu();
 }
 
@@ -168,10 +169,10 @@ static void trainer_close_menu(void)
 {
     trainer_restore_sprites();
 
-    xram0_struct_set(HUD_CONFIG, vga_mode2_config_t, y_pos_px, 210);
-    xram0_struct_set(HUD_CONFIG, vga_mode2_config_t, width_tiles, 28);
-    xram0_struct_set(HUD_CONFIG, vga_mode2_config_t, height_tiles, 1);
-    xram0_struct_set(HUD_CONFIG, vga_mode2_config_t, xram_data_ptr, HUD_MAP_DATA);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, y_pos_px, 210);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, width_tiles, 28);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, height_tiles, 1);
+    xram0_struct_set(HUD_CONFIG, mode2_config_t, xram_data_ptr, HUD_MAP_DATA);
     
     player_lives = trainer_starting_lives;
     current_level = trainer_starting_level;
@@ -455,8 +456,8 @@ void player_update_motion(void)
         // Flash player sprite off-screen during death animation
         int16_t x_val = (death_delay_counter % 8 < 4) ? -32 : player.x_pos_px;
         int16_t y_val = (death_delay_counter % 8 < 4) ? -32 : player.y_pos_px;
-        xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, x_pos_px, x_val);
-        xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, y_pos_px, y_val);
+        xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, x_pos_px, x_val);
+        xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, y_pos_px, y_val);
         sound_play_fall(false);
         return;
     }
@@ -476,8 +477,8 @@ void player_update_motion(void)
         // Blink the player sprite: visible for 15 frames, hidden for 15 frames
         int16_t x_val = ((RIA.vsync % 30) < 15) ? -32 : player.x_pos_px;
         int16_t y_val = ((RIA.vsync % 30) < 15) ? -32 : player.y_pos_px;
-        xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, x_pos_px, x_val);
-        xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, y_pos_px, y_val);
+        xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, x_pos_px, x_val);
+        xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, y_pos_px, y_val);
         return;
     }
 
@@ -680,10 +681,10 @@ void player_update_motion(void)
     sound_play_fall(player.is_falling);
 
     // Update XRAM configurations at 60 Hz
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, x_pos_px, player.x_pos_px);
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, y_pos_px, player.y_pos_px);
-    xram0_struct_set(TILE_GROUND_CONFIG, vga_mode2_config_t, x_pos_px, player.world_x_px);
-    xram0_struct_set(TILE_GROUND_CONFIG, vga_mode2_config_t, y_pos_px, player.world_y_px);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, x_pos_px, player.x_pos_px);
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, y_pos_px, player.y_pos_px);
+    xram0_struct_set(TILE_GROUND_CONFIG, mode2_config_t, x_pos_px, player.world_x_px);
+    xram0_struct_set(TILE_GROUND_CONFIG, mode2_config_t, y_pos_px, player.world_y_px);
 }
 
 static void check_victory_ladders(void)
@@ -1344,7 +1345,7 @@ void player_tick_logic(const input_actions_t *actions)
     }
 
     // 5. Update sprite pointer in XRAM
-    xram0_struct_set(PLAYER_CONFIG, vga_mode5_sprite_t, xram_sprite_ptr, (PLAYER_DATA + current_frame_idx * PLAYER_FRAME_SIZE));
+    xram0_struct_set(PLAYER_CONFIG, mode5_sprite_t, xram_sprite_ptr, (PLAYER_DATA + current_frame_idx * PLAYER_FRAME_SIZE));
 }
 
 // ==========================================
@@ -1921,8 +1922,8 @@ static void update_guard_animation(uint8_t guard_idx)
         }
     }
 
-    unsigned ptr = ENEMY_CONFIG + (guard_idx * sizeof(vga_mode5_sprite_t));
-    xram0_struct_set(ptr, vga_mode5_sprite_t, xram_sprite_ptr, (PLAYER_DATA + frame_val * PLAYER_FRAME_SIZE));
+    unsigned ptr = ENEMY_CONFIG + (guard_idx * sizeof(mode5_sprite_t));
+    xram0_struct_set(ptr, mode5_sprite_t, xram_sprite_ptr, (PLAYER_DATA + frame_val * PLAYER_FRAME_SIZE));
 }
 
 static bool check_runner_guard_collision(void)
@@ -1972,13 +1973,13 @@ void guards_update_motion(void)
     if (!level_started) {
         for (uint8_t i = 0; i < MAX_ENEMIES; i++) {
             guard_t *g = &guards[i];
-            unsigned ptr = ENEMY_CONFIG + (i * sizeof(vga_mode5_sprite_t));
+            unsigned ptr = ENEMY_CONFIG + (i * sizeof(mode5_sprite_t));
             if (!g->active) {
-                xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, -32);
-                xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, -32);
+                xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, -32);
+                xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, -32);
             } else {
-                xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, g->x_pos_px);
-                xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, g->y_pos_px);
+                xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, g->x_pos_px);
+                xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, g->y_pos_px);
             }
         }
         return;
@@ -1989,18 +1990,18 @@ void guards_update_motion(void)
         if (!g->active || g->state == GSTATE_DEAD) {
             g->x_pos_px = -32;
             g->y_pos_px = -32;
-            unsigned ptr = ENEMY_CONFIG + (i * sizeof(vga_mode5_sprite_t));
-            xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, -32);
-            xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, -32);
+            unsigned ptr = ENEMY_CONFIG + (i * sizeof(mode5_sprite_t));
+            xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, -32);
+            xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, -32);
             continue;
         }
 
         if (g->state == GSTATE_REBORN || g->state == GSTATE_TRAP_LEFT || g->state == GSTATE_TRAP_RIGHT) {
             g->x_pos_px = (g->grid_x * 10) + player.world_x_px;
             g->y_pos_px = (g->grid_y * 11) + player.world_y_px;
-            unsigned ptr = ENEMY_CONFIG + (i * sizeof(vga_mode5_sprite_t));
-            xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, g->x_pos_px);
-            xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, g->y_pos_px);
+            unsigned ptr = ENEMY_CONFIG + (i * sizeof(mode5_sprite_t));
+            xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, g->x_pos_px);
+            xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, g->y_pos_px);
             continue;
         }
 
@@ -2233,9 +2234,9 @@ void guards_update_motion(void)
         g->x_pos_px = (g->grid_x * 10) + g->offset_x + player.world_x_px;
         g->y_pos_px = (g->grid_y * 11) + g->offset_y + player.world_y_px;
 
-        unsigned ptr = ENEMY_CONFIG + (i * sizeof(vga_mode5_sprite_t));
-        xram0_struct_set(ptr, vga_mode5_sprite_t, x_pos_px, g->x_pos_px);
-        xram0_struct_set(ptr, vga_mode5_sprite_t, y_pos_px, g->y_pos_px);
+        unsigned ptr = ENEMY_CONFIG + (i * sizeof(mode5_sprite_t));
+        xram0_struct_set(ptr, mode5_sprite_t, x_pos_px, g->x_pos_px);
+        xram0_struct_set(ptr, mode5_sprite_t, y_pos_px, g->y_pos_px);
     }
 }
 
