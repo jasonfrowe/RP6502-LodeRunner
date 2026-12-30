@@ -2,7 +2,14 @@
 
 An optimized port of the classic arcade platformer *Lode Runner* to the Picocomputer 6502 hardware platform. This port features the original 23Hz engine logic, smooth 60Hz visual interpolations, beautiful retro graphics, and full OPL2 FM synthesis audio integration.
 
-![Lode Runner Gameplay](ScreenShots/LodeRunner.gif)
+<!-- rp6502
+preset: llvm-mos/Release
+publish: LodeRunner.zip
+frames: 120
+-->
+[![Lode Runner Gameplay](ScreenShots/LodeRunner.gif)](https://jasonfrowe.github.io/RP6502-LodeRunner/LodeRunner/)
+
+▶ **[Play it in your browser](https://jasonfrowe.github.io/RP6502-LodeRunner/LodeRunner/)**
 
 ---
 
