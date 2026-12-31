@@ -32,6 +32,7 @@ void player_update_motion(void);
 // Called at 23 Hz to poll direction and perform logic checks
 void player_tick_logic(const input_actions_t *actions);
 void player_die(void);
+void restart_level(void);
 void clear_all_holes(void);
 void save_original_map(void);
 void reload_level(void);

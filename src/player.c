@@ -161,6 +161,12 @@ void player_die(void)
     sound_play_death();
 }
 
+// From the pause menu, for a life. A level that hasn't begun is as good as new, and one that's won is won
+void restart_level(void)
+{
+    if (level_started && victory_delay_counter == 0) player_die();
+}
+
 void reveal_hidden_ladders(void)
 {
     RIA.addr0 = TILEMAP_DATA;
@@ -587,7 +593,7 @@ void player_tick_logic(const input_actions_t *actions)
     // 3. Handle waiting for input release after respawn/load
     if (wait_for_input_release) {
         bool button_pressed = (actions->left || actions->right || actions->up || actions->down || 
-                               actions->fire || actions->bomb || actions->land || actions->start || actions->flip);
+                               actions->fire || actions->bomb || actions->start || actions->flip);
         if (!button_pressed) {
             wait_for_input_release = false;
         }
@@ -602,17 +608,6 @@ void player_tick_logic(const input_actions_t *actions)
         } else {
             return;
         }
-    }
-
-    // Handle manual suicide/retry (SELECT button / H key)
-    static bool land_was_pressed = false;
-    bool land_pressed = actions->land;
-    bool land_triggered = land_pressed && !land_was_pressed;
-    land_was_pressed = land_pressed;
-
-    if (land_triggered) {
-        player_die();
-        return;
     }
 
     // 0. Update active holes

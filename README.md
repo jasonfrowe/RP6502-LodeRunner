@@ -36,7 +36,6 @@ frames: 120
 | **Dig Left** | `Z` |
 | **Dig Right** | `X` |
 | **Pause** | `P`, `Esc`, or `Enter` |
-| **Restart Level** | `H` |
 
 ### Gamepad Controls
 | Action | Button |
@@ -45,15 +44,14 @@ frames: 120
 | **Dig Left** | `X Button` (GP_BTN_X) |
 | **Dig Right** | `A Button` (GP_BTN_A) |
 | **Pause** | `Start Button` (GP_BTN_START) |
-| **Restart Level** | `Select Button` (GP_BTN_SELECT) |
 
-Note: Restarting a level will result in a loss of one life.
+Restarting the level is in the pause menu, and costs a life.
 
 ### Menus
 Everything can be reached with the gamepad: choose with the D-pad or stick, `A` selects, and `B` goes back (keyboard: the arrows, `Space` or `Enter`, and `Esc`).
 - **Title**: `PLAY`, `OPTIONS`, `CONTROLS` and `QUIT`.
 - **Options**: the level and the lives to start with, and the gold safeguard. Hold left or right to go through the 150 levels faster.
-- **Pause**: `RESUME`, `END GAME` and `QUIT`.
+- **Pause**: `RESUME` (also `Start`, `B` or `Esc`), `RESTART LEVEL` and `TITLE SCREEN`.
 
 The best score is under the title, and kept in `LODERUN.DAT`. It counts games from level 1 with 5 lives.
 

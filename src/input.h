@@ -8,7 +8,6 @@ typedef struct input_actions_s {
     unsigned char down;
     unsigned char left;
     unsigned char right;
-    unsigned char land;
     unsigned char flip;
     unsigned char fire;
     unsigned char bomb;
@@ -24,8 +23,7 @@ enum {
     PRESS_FIRE   = 0x10, // A or X, Enter, Space, or a key that digs
     PRESS_BACK   = 0x20, // B
     PRESS_PAUSE  = 0x40, // Start or P
-    PRESS_ESC    = 0x80,
-    PRESS_SELECT = 0x100 // Select or H
+    PRESS_ESC    = 0x80
 };
 extern uint16_t pressed;
 

@@ -218,12 +218,10 @@ static bool update_title(void)
     uint8_t before = chosen;
     if (pressed & (PRESS_LEFT | PRESS_UP)) chosen = chosen ? chosen - 1 : TITLE_COUNT - 1;
     if (pressed & (PRESS_RIGHT | PRESS_DOWN)) chosen = chosen + 1 < TITLE_COUNT ? chosen + 1 : 0;
-    if (pressed & PRESS_ESC) chosen = TITLE_QUIT;
+    if (pressed & (PRESS_ESC | PRESS_BACK)) chosen = TITLE_QUIT;
     if (chosen != before) draw_title_menu();
 
-    if (pressed & PRESS_SELECT) {
-        show_options(0);
-    } else if (pressed & (PRESS_FIRE | PRESS_PAUSE)) {
+    if (pressed & (PRESS_FIRE | PRESS_PAUSE)) {
         switch (chosen) {
         case TITLE_PLAY: start_game(); break;
         case TITLE_OPTIONS: show_options(0); break;
@@ -291,7 +289,7 @@ static uint8_t step(uint8_t value, uint8_t max, bool up)
 
 static void update_options(void)
 {
-    if (pressed & (PRESS_BACK | PRESS_ESC | PRESS_SELECT)) {
+    if (pressed & (PRESS_BACK | PRESS_ESC)) {
         back_to_title(TITLE_OPTIONS);
         return;
     }
@@ -336,8 +334,8 @@ static void show_controls(void)
         "DIG RIGHT  A       X",
         "PAUSE      START   P ESC",
         "",
-        "GIVE UP THE LEVEL:",
-        "           SELECT  H",
+        "PAUSE TO RESTART A LEVEL",
+        "FOR A LIFE, OR TO LEAVE.",
     };
     screen = CONTROLS;
     open_panel(28, 14, "CONTROLS");
@@ -347,11 +345,11 @@ static void show_controls(void)
 // ---------------------------------------------------------------------------
 // Pause
 // ---------------------------------------------------------------------------
-enum { PAUSE_RESUME, PAUSE_END, PAUSE_QUIT, PAUSE_COUNT };
+enum { PAUSE_RESUME, PAUSE_RESTART, PAUSE_TITLE, PAUSE_COUNT };
 
 static void draw_pause(void)
 {
-    static const char *const names[PAUSE_COUNT] = {"RESUME", "END GAME", "QUIT"};
+    static const char *const names[PAUSE_COUNT] = {"RESUME", "RESTART LEVEL", "TITLE SCREEN"};
     for (uint8_t i = 0; i < PAUSE_COUNT; i++) {
         draw_text(2, 4 + i, i == chosen ? ">" : " ", true);
         draw_text(4, 4 + i, names[i], i == chosen);
@@ -365,7 +363,7 @@ void show_pause(void)
     sound_play_fall(false);
     screen = PAUSE;
     chosen = PAUSE_RESUME;
-    open_panel(15, 9, "PAUSED");
+    open_panel(20, 9, "PAUSED");
     draw_pause();
 }
 
@@ -377,26 +375,30 @@ static void resume(void)
     input_swallow();
 }
 
-static bool update_pause(void)
+static void update_pause(void)
 {
     uint8_t before = chosen;
-    if (pressed & (PRESS_BACK | PRESS_ESC)) {
+    if (pressed & (PRESS_BACK | PRESS_ESC | PRESS_PAUSE)) { // whatever is chosen
         resume();
-        return false;
+        return;
     }
     if (pressed & PRESS_UP) chosen = chosen ? chosen - 1 : PAUSE_COUNT - 1;
     if (pressed & PRESS_DOWN) chosen = chosen + 1 < PAUSE_COUNT ? chosen + 1 : 0;
     if (chosen != before) draw_pause();
-    if (pressed & (PRESS_FIRE | PRESS_PAUSE)) {
+    if (pressed & PRESS_FIRE) {
         switch (chosen) {
         case PAUSE_RESUME: resume(); break;
-        case PAUSE_END: show_results(); break;
-        case PAUSE_QUIT:
+        case PAUSE_RESTART:
+            resume();
+            restart_level();
+            break;
+        case PAUSE_TITLE:
             note_score();
-            return true;
+            game_paused = false;
+            show_title();
+            break;
         }
     }
-    return false;
 }
 
 // ---------------------------------------------------------------------------
@@ -443,7 +445,7 @@ bool menus_update(void)
     case CONTROLS:
         if (pressed) back_to_title(TITLE_CONTROLS);
         break;
-    case PAUSE: return update_pause();
+    case PAUSE: update_pause(); break;
     case RESULTS: update_results(); break;
     }
     return false;

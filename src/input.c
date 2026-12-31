@@ -7,16 +7,14 @@
 #include "constants.h"
 #include "input.h"
 
-#define JOYSTICK_CONFIG_FILE "JOYSTICK_SH.DAT"
-
 enum {
     KEY_B = 0x05,
-    KEY_H = 0x0B,
     KEY_P = 0x13,
     KEY_X = 0x1B,
     KEY_Z = 0x1D,
     KEY_ENTER = 0x28,
     KEY_ESC = 0x29,
+    KEY_BACKSPACE = 0x2A,
     KEY_SPACE = 0x2C,
     KEY_COMMA = 0x36,
     KEY_PERIOD = 0x37,
@@ -63,7 +61,6 @@ enum {
     ACTION_BTN_Y,
     ACTION_BTN_LT,
     ACTION_BTN_RT,
-    ACTION_BTN_SELECT,
     ACTION_BTN_START,
     ACTION_COUNT
 };
@@ -88,12 +85,6 @@ typedef struct button_mapping_s {
     uint8_t gamepad_button2;
     uint8_t gamepad_mask2;
 } button_mapping_t;
-
-typedef struct joystick_mapping_s {
-    uint8_t action_id;
-    uint8_t field;
-    uint8_t mask;
-} joystick_mapping_t;
 
 static uint8_t s_keystate[32];
 static gamepad_state_t s_gamepad0;
@@ -179,51 +170,10 @@ static void reset_default_mappings(void)
     s_button_mappings[ACTION_BTN_B].gamepad_button = GP_FIELD_BTN0;
     s_button_mappings[ACTION_BTN_B].gamepad_mask = GP_BTN_B;
 
-    s_button_mappings[ACTION_BTN_SELECT].keyboard_key = KEY_H;
-    s_button_mappings[ACTION_BTN_SELECT].gamepad_button = GP_FIELD_BTN1;
-    s_button_mappings[ACTION_BTN_SELECT].gamepad_mask = GP_BTN_SELECT;
 
     s_button_mappings[ACTION_BTN_START].keyboard_key = KEY_P;
     s_button_mappings[ACTION_BTN_START].gamepad_button = GP_FIELD_BTN1;
     s_button_mappings[ACTION_BTN_START].gamepad_mask = GP_BTN_START;
-}
-
-static bool load_button_mappings(void)
-{
-    FILE *fp;
-    int count;
-
-    fp = fopen(JOYSTICK_CONFIG_FILE, "rb");
-    if (!fp) {
-        return false;
-    }
-
-    count = fgetc(fp);
-    if (count <= 0) {
-        fclose(fp);
-        return false;
-    }
-
-    for (int i = 0; i < count; ++i) {
-        joystick_mapping_t mapping;
-
-        if (fread(&mapping, sizeof(mapping), 1, fp) != 1) {
-            fclose(fp);
-            return false;
-        }
-
-        if (mapping.action_id >= ACTION_COUNT || mapping.field > GP_FIELD_BTN1) {
-            continue;
-        }
-
-        s_button_mappings[mapping.action_id].gamepad_button = mapping.field;
-        s_button_mappings[mapping.action_id].gamepad_mask = mapping.mask;
-        s_button_mappings[mapping.action_id].gamepad_button2 = 0u;
-        s_button_mappings[mapping.action_id].gamepad_mask2 = 0u;
-    }
-
-    fclose(fp);
-    return true;
 }
 
 static bool action_pressed(uint8_t action_id)
@@ -262,7 +212,6 @@ void input_init(void)
     xreg(0, 0, 2, GAMEPAD_INPUT);
 
     reset_default_mappings();
-    (void)load_button_mappings();
     memset(&s_last_actions, 0, sizeof(s_last_actions));
 }
 
@@ -281,9 +230,9 @@ static void update_pressed(const input_actions_t *actions)
     if (actions->fire || actions->bomb || key_is_down(KEY_ENTER) || key_is_down(KEY_SPACE)) now |= PRESS_FIRE;
     if (gamepad_connected() && (gamepad_field_value(s_button_mappings[ACTION_BTN_B].gamepad_button) &
                                 s_button_mappings[ACTION_BTN_B].gamepad_mask)) now |= PRESS_BACK;
+    if (key_is_down(KEY_BACKSPACE)) now |= PRESS_BACK;
     if (key_is_down(KEY_ESC)) now |= PRESS_ESC;
     else if (actions->start && !key_is_down(KEY_ENTER)) now |= PRESS_PAUSE;
-    if (actions->land) now |= PRESS_SELECT;
 
     pressed = now & ~s_held;
     if ((now & PRESS_DIRECTIONS) && now == s_held) {
@@ -325,7 +274,6 @@ void input_poll(input_actions_t *actions)
     actions->left = (unsigned char)action_pressed(ACTION_MOVE_LEFT);
     actions->right = (unsigned char)action_pressed(ACTION_MOVE_RIGHT);
     actions->flip = (unsigned char)action_pressed(ACTION_BTN_Y);
-    actions->land = (unsigned char)action_pressed(ACTION_BTN_SELECT);
     actions->fire = (unsigned char)action_pressed(ACTION_BTN_X);
     actions->bomb = (unsigned char)action_pressed(ACTION_BTN_A);
     actions->start = (unsigned char)action_pressed(ACTION_BTN_START);

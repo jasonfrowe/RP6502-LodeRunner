@@ -8,10 +8,9 @@ Run and climb   stick, D-pad  arrows
 Dig left        X             Z
 Dig right       A             X
 Pause           Start         P, Esc, Enter
-Give the level
-up, for a life  Select        H
 
 In the menus: A, Space or Enter chooses, B or Esc goes
-back. QUIT is on the title and in the pause menu.
+back. The pause can restart a level, for a life, or go to
+the title, and the title has QUIT.
 
 The best score is kept in LODERUN.DAT.
