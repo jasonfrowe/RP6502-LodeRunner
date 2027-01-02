@@ -49,7 +49,7 @@ Restarting the level is in the pause menu, and costs a life.
 
 ### Menus
 Everything can be reached with the gamepad: choose with the D-pad or stick, `A` selects, and `B` goes back (keyboard: the arrows, `Space` or `Enter`, and `Esc`).
-- **Title**: `PLAY`, `OPTIONS`, `CONTROLS` and `QUIT`.
+- **Title**: `PLAY`, `OPTIONS` and `CONTROLS`. Started from a launcher, such as the [Arcade](https://github.com/jasonfrowe/RP6502_Arcade), also `QUIT`, which goes back to it.
 - **Options**: the level and the lives to start with, and the gold safeguard. Hold left or right to go through the 150 levels faster.
 - **Pause**: `RESUME` (also `Start`, `B` or `Esc`), `RESTART LEVEL` and `TITLE SCREEN`.
 

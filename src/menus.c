@@ -158,6 +158,8 @@ static bool note_score(void)
 // The title: a line of choices under the picture
 // ---------------------------------------------------------------------------
 enum { TITLE_PLAY, TITLE_OPTIONS, TITLE_CONTROLS, TITLE_QUIT, TITLE_COUNT };
+// QUIT is there only if a launcher started us: without one, exit() stops a MiSTer, a Pocket, RetroArch or a web page for good
+static uint8_t title_count;
 
 static void draw_title_menu(void)
 {
@@ -166,11 +168,12 @@ static void draw_title_menu(void)
 
     map = HUD_MAP_DATA;
     map_width = HUD_TILES_WIDTH;
-    for (uint8_t i = 0; i < TITLE_COUNT; i++) {
+    for (uint8_t i = 0; i < title_count; i++) {
         draw_text(columns[i] - 1, 0, i == chosen ? ">" : " ", true);
         draw_text(columns[i], 0, names[i], i == chosen);
     }
     draw_text(27, 0, " ", false);
+    if (title_count == TITLE_QUIT) draw_text(22, 0, "      ", false); // Its place, over the HUD's words
 
     draw_text(0, 1, "                            ", false);
     if (best_score) {
@@ -190,6 +193,7 @@ static void open_title(uint8_t first)
 
 void show_title(void)
 {
+    title_count = ria_attr_get(RIA_ATTR_LAUNCHER) > 0 ? TITLE_COUNT : TITLE_QUIT;
     title_screen_active = true;
     game_paused = false;
     game_over = false;
@@ -216,9 +220,9 @@ static void show_controls(void);
 static bool update_title(void)
 {
     uint8_t before = chosen;
-    if (pressed & (PRESS_LEFT | PRESS_UP)) chosen = chosen ? chosen - 1 : TITLE_COUNT - 1;
-    if (pressed & (PRESS_RIGHT | PRESS_DOWN)) chosen = chosen + 1 < TITLE_COUNT ? chosen + 1 : 0;
-    if (pressed & (PRESS_ESC | PRESS_BACK)) chosen = TITLE_QUIT;
+    if (pressed & (PRESS_LEFT | PRESS_UP)) chosen = chosen ? chosen - 1 : title_count - 1;
+    if (pressed & (PRESS_RIGHT | PRESS_DOWN)) chosen = chosen + 1 < title_count ? chosen + 1 : 0;
+    if ((pressed & (PRESS_ESC | PRESS_BACK)) && title_count > TITLE_QUIT) chosen = TITLE_QUIT;
     if (chosen != before) draw_title_menu();
 
     if (pressed & (PRESS_FIRE | PRESS_PAUSE)) {

@@ -11,6 +11,6 @@ Pause           Start         P, Esc, Enter
 
 In the menus: A, Space or Enter chooses, B or Esc goes
 back. The pause can restart a level, for a life, or go to
-the title, and the title has QUIT.
+the title. Started from a launcher, the title has QUIT.
 
 The best score is kept in LODERUN.DAT.
